@@ -1,3 +1,4 @@
+import type { InputSchema, ModelContextTool } from '@mcp-b/webmcp-types'
 import type { WebmcpData, WebmcpPost } from '../lib/webmcp-data'
 import { loadPagefind } from './pagefind'
 
@@ -235,7 +236,7 @@ export async function registerWebmcpTools(): Promise<void> {
 
   const data = readWebmcpData()
 
-  const tools = [
+  const tools: Array<ModelContextTool & { inputSchema: InputSchema }> = [
     {
       name: 'searchPosts',
       title: 'Search posts',
@@ -348,11 +349,7 @@ export async function registerWebmcpTools(): Promise<void> {
   ]
 
   // Independent registrations: one rejection (e.g. a duplicate name) must not drop the other tools.
-  const outcomes = await Promise.allSettled(
-    tools.map((tool) =>
-      Promise.resolve(modelContext.registerTool(tool as Parameters<typeof modelContext.registerTool>[0])),
-    ),
-  )
+  const outcomes = await Promise.allSettled(tools.map((tool) => Promise.resolve(modelContext.registerTool(tool))))
   outcomes.forEach((outcome, index) => {
     if (outcome.status === 'rejected') console.warn(`WebMCP: could not register ${tools[index]?.name}`, outcome.reason)
   })
